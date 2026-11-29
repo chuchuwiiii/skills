@@ -34,6 +34,14 @@ Works on any language or framework. The graph knows about files, symbols, and ed
 
 ---
 
+### exec-summary
+
+For turning long docs, PRs and tickets into something a decision-maker reads in a minute.
+
+**[exec-summary](exec-summary)** (`/exec-summary <file | url | PR/issue | text>`): Reads the source (documents, GitHub/GitLab PRs and issues, Jira/Linear tickets) and writes a ~200-word summary: problem, proposed solution(s), stakeholders, tradeoffs, next action, and sources. Facts from the source only, never invented. Gaps go in a **Note** instead of guesses.
+
+---
+
 ### changelog
 
 For keeping `CHANGELOG.md` readable by humans, not a git log dump.
