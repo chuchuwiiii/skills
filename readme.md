@@ -31,3 +31,19 @@ npx skills@latest add chuwong35122/skills
 Works on any language or framework. The graph knows about files, symbols, and edges, never syntax.
 
 <img src="assets/tidy-graph.png" width="600" alt="knowledge graph generated from tidy skill" />
+
+---
+
+### changelog
+
+For keeping `CHANGELOG.md` readable by humans, not a git log dump.
+
+**[changelog](changelog)** (`/changelog [release <version> | init | <PR · stack · issue · doc · text>]`): Follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Turns commits since the last tag, or the PRs, stacked PRs, issues and docs you point it at, into user-facing entries under `[Unreleased]` (Added, Changed, Deprecated, Removed, Fixed, Security), cuts releases with dates and compare links, and bumps the SemVer version on release.
+
+---
+
+### changelog-users
+
+For telling users what's new, without the jargon.
+
+**[changelog-users](changelog-users)** (`/changelog-users [release [version] | <PR · stack · issue · doc · text>]`): Writes short, plain-language release notes in `WHATS_NEW.md`, grouped as New, Better and Fixed, plus Heads up when users need to act. Translates your technical changelog when one exists. Skips specs, security details and implementation. Install alongside `changelog`.
