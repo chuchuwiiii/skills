@@ -50,7 +50,9 @@ Declare a feature named `shared` for cross-cutting modules. It's rendered inline
 | `id` | yes | Repo-relative path for files; a short stable name for services (`stripe`, `postgres`). Unique. Use the granularity the language uses — a Go package directory or a C++ header+source pair is one node. Ids must not contain `:`, which separates a path from a symbol name in `find` output. |
 | `caveman` | yes | 4–10 comma-separated tokens, lowercase, no trailing period. **Max 10 — the validator rejects more.** |
 | `feature` | no | Must match a declared feature. Omit for external services and unowned files. |
-| `kind` | no | `file` (default), `route`, `db`, `external`, `job`, `config`. Drives node shape. |
+| `kind` | no | `file` (default), `route`, `db`, `external`, `job`, `config`, `asset`, `lib`, `env`. Drives node shape. |
+| `api` | no | Route nodes only: `"POST /api/invoices"`, `"rpc Billing.Create"`. Drives the `## API SURFACE` index and is searchable in the graph. The validator rejects it on any other kind. |
+| `rbac` | no | Route nodes: who may reach it (`public`, `auth required`, `admin`). Taken from the middleware/guard, not guessed. |
 | `path` | no | Real source path when it differs from `id` — makes the node's "open" link work. |
 | `symbols` | no | Exported functions/classes in this file. Required for `DUP`/`REUSE` detection. |
 
@@ -105,7 +107,7 @@ Self-contained: the graph data is embedded, the force simulation and rendering a
 | click | Opens the detail panel: caveman line, feature, kind, source link, full uses / used-by lists (each clickable to walk the graph) |
 | drag node | Moves and pins it; double-click toggles the pin |
 | scroll / drag background | Zoom at cursor / pan |
-| search | Matches path, caveman text, feature, and finding id (`DUP-01`); non-matches recede |
+| search | Matches path, caveman text, feature, `api` (`POST /api/invoices`), and finding id (`DUP-01`); non-matches recede |
 | feature chips & dropdown | Isolate one feature plus its immediate neighbors |
 | Fit / Re-layout | Re-frame the view / re-run the simulation from scratch |
 | Theme | Light ⇄ dark, both selected palettes rather than an inverted one |
@@ -113,7 +115,7 @@ Self-contained: the graph data is embedded, the force simulation and rendering a
 Encoding:
 
 - **Size** = number of connections. The hubs are visibly the hubs.
-- **Shape** = `kind` — ● file, ◆ route/entry, ■ datastore, ⬢ external service, ▲ job/cron. Shape, not color, carries this distinction, so it survives any color vision and any print/greyscale rendering.
+- **Shape** = `kind` — ● file, ◆ route/entry, ■ datastore, ⬢ external service, ▲ job/cron, ★ asset/media, ▬ lib/package, ✚ env key. Shape, not color, carries this distinction, so it survives any color vision and any print/greyscale rendering.
 - **Double ring** = shared across 3+ features — the reuse candidates.
 - **Color** = one accent hue by default. "Color by feature" switches to the fixed 8-slot categorical order (never cycled; a 9th feature falls to grey "other"). **Color is a grouping aid, not the identity channel** — every node carries a visible label, which is what keeps the view readable under color-vision deficiency. Only the first three slots clear the all-pairs separation gate, so nothing depends on hue alone.
 - Labels are the **shortest unambiguous** path suffix, so six different `page.tsx` files read as `login/page.tsx`, `billing/page.tsx`, and so on.
@@ -124,7 +126,7 @@ Encoding:
 
 Regenerated from `graph.json` on every build; edit the JSON, never these.
 
-`.tidy/contexts.md` — header, `## FEATURES` (one pointer line per feature, with file count and metadata), `## FEATURE: shared` inline, `## EXTERNAL`, `## ORPHANS`, `## EDGES`.
+`.tidy/contexts.md` — header, `## FEATURES` (one pointer line per feature, with file count and metadata), `## API SURFACE` (every route with its `api`, rbac and caller count), `## LIBS` (deps by usage, unimported ones flagged), `## ENV` (keys with their readers), `## FEATURE: shared` inline, `## EXTERNAL`, `## ORPHANS`, `## EDGES`.
 
 `.tidy/features/<name>.md` — that feature's entries, entry points first, then by descending connection count:
 

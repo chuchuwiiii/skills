@@ -24,9 +24,9 @@ npx skills@latest add chuwong35122/skills
 
 ## Reference
 
-- **[tidy-map](tidy/tidy-map)** (`/tidy-map`): Scans your repo and builds `.tidy/graph.json`, a compressed knowledge graph of every file. Renders it as an interactive graph in HTML, and grep-friendly markdown. Touches no source. Runs automatically after each git commit if hook is installed.
-- **[tidy-find](tidy/tidy-find)** (`/tidy-find`): Reads the graph and triages it into a ranked list of real findings: duplicate functions, code that should've been reused, misplaced modules, dead code, god files.
-- **[tidy](tidy/tidy)** (`/tidy <finding>`): Securely apply fixes (tidy-up your code) from `/tidy-find`.
+- **[tidy-map](archived/tidy/tidy-map)** (`/tidy-map`): Scans your repo and builds `.tidy/graph.json`, a compressed knowledge graph of every file. Renders it as an interactive graph in HTML, and grep-friendly markdown. Touches no source. Runs automatically after each git commit if hook is installed.
+- **[tidy-find](archived/tidy/tidy-find)** (`/tidy-find`): Reads the graph and triages it into a ranked list of real findings: duplicate functions, code that should've been reused, misplaced modules, dead code, god files.
+- **[tidy](archived/tidy/tidy)** (`/tidy <finding>`): Securely apply fixes (tidy-up your code) from `/tidy-find`.
 
 Works on any language or framework. The graph knows about files, symbols, and edges, never syntax.
 

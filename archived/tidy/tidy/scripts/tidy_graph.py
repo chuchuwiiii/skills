@@ -28,7 +28,7 @@ SHARED = "shared"
 # didn't file it there.
 SHARED_THRESHOLD = 3
 
-KINDS = ("file", "route", "db", "external", "job", "config")
+KINDS = ("file", "route", "db", "external", "job", "config", "asset", "lib", "env")
 
 # Caveman token caps.
 MAX_NODE_TOKENS = 10
@@ -122,6 +122,8 @@ def validate(graph: dict) -> list[str]:
         feat = node.get("feature")
         if feat and feat not in features:
             problems.append(f"{nid}: feature {feat!r} is not declared in features[]")
+        if node.get("api") and kind != "route":
+            problems.append(f"{nid}: `api` is only meaningful on a route node, not {kind!r}")
         if len((node.get("caveman") or "").split(",")) > MAX_NODE_TOKENS:
             problems.append(f"{nid}: caveman line has more than {MAX_NODE_TOKENS} tokens — trim it")
         problems.extend(validate_symbols(nid, node))
@@ -184,9 +186,18 @@ def derive(graph: dict) -> dict:
     # Only real source files can be orphans. An unowned datastore or third-party
     # service is infrastructure, not dead code — it gets its own section.
     orphans = [n for n in nodes.values()
-               if not n.get("feature") and n["kind"] in ("file", "route", "config")]
+               if not n.get("feature") and n["kind"] in ("file", "route", "config", "asset")]
     external = [n for n in nodes.values()
                 if not n.get("feature") and n["kind"] in ("db", "external", "job")]
+
+    # Layers that are neither source nor infrastructure: the dependency list, the
+    # env surface, and the public API. Each is rendered as its own index section.
+    libs = sorted((n for n in nodes.values() if n["kind"] == "lib"),
+                  key=lambda n: (-len(n["used_by"]), n["id"]))
+    envs = sorted((n for n in nodes.values() if n["kind"] == "env"),
+                  key=lambda n: n["id"])
+    routes = sorted((n for n in nodes.values() if n["kind"] == "route"),
+                    key=lambda n: (n.get("api") or "", n["id"]))
 
     return {
         "meta": {
@@ -195,6 +206,9 @@ def derive(graph: dict) -> dict:
             "stack": graph.get("stack", ""),
         },
         "features": features,
+        "libs": libs,
+        "envs": envs,
+        "routes": routes,
         "nodes": list(nodes.values()),
         "edges": edges,
         "feature_edges": sorted(feature_edges),
@@ -420,7 +434,8 @@ def write_markdown(model: dict, root: str) -> list[str]:
         f"stack: {meta['stack']}",
         f"features: {len(named)} · files mapped: {len(model['nodes'])} · "
         f"shared: {len(shared_nodes)} · external: {len(model['external'])} · "
-        f"orphans: {len(model['orphans'])}",
+        f"orphans: {len(model['orphans'])} · routes: {len(model['routes'])} · "
+        f"libs: {len(model['libs'])} · env keys: {len(model['envs'])}",
         "routing: entries in features/<name>.md · interactive graph: index.html",
         'find a file\'s owner: grep -l "<path>" .tidy/features/*.md',
         "legend: `→ uses` outgoing · `← used by` incoming · (SHARED) 3+ features · "
@@ -439,6 +454,43 @@ def write_markdown(model: dict, root: str) -> list[str]:
         out.append(f"- **{feat['name']}** — " + " · ".join(bits))
         out.append(f"  → `features/{feat['name']}.md`")
     out.append("")
+
+    if model["routes"]:
+        out += ["## API SURFACE", "",
+                "Every `kind: route` node, by declared method+path. `callers` counts incoming edges.", ""]
+        for n in model["routes"]:
+            bits = [n.get("feature") or "no feature"]
+            if n.get("rbac"):
+                bits.append(n["rbac"])
+            callers = len(n["used_by"])
+            bits.append(f"{callers} caller{'s' if callers != 1 else ''}" if callers
+                        else "no caller in graph")
+            head = f"**{n['api']}** — `{n['id']}`" if n.get("api") else f"`{n['id']}`"
+            out.append(f"- {head} ({' · '.join(bits)})")
+            out.append(f"  {n['caveman']}")
+        out.append("")
+
+    if model["libs"]:
+        unused = [n for n in model["libs"] if not n["used_by"]]
+        out += ["## LIBS", "",
+                f"Direct dependencies as nodes. {len(unused)} with no importer in the graph — "
+                "either dead weight or used somewhere the grep missed.", ""]
+        for n in model["libs"]:
+            tail = (", ".join(n["used_by"][:6]) + (" …" if len(n["used_by"]) > 6 else "")
+                    if n["used_by"] else "**no importer found**")
+            out.append(f"- `{n['id']}` — {n['caveman']}")
+            out.append(f"  ← used by ({len(n['used_by'])}): {tail}")
+        out.append("")
+
+    if model["envs"]:
+        out += ["## ENV", "",
+                "Key names only — never values. A key with no reader is dead config; "
+                "a reader with no key is a missing declaration.", ""]
+        for n in model["envs"]:
+            tail = ", ".join(n["used_by"]) if n["used_by"] else "**no reader found**"
+            out.append(f"- `{n['id']}` — {n['caveman']}")
+            out.append(f"  ← read by: {tail}")
+        out.append("")
 
     if shared_nodes:
         out += ["## FEATURE: shared", ""]
@@ -546,7 +598,8 @@ def write_html(model: dict, root: str) -> str:
                 "feature": n.get("feature"),
                 "caveman": n.get("caveman", ""),
                 "kind": n.get("kind", "file"),
-                "path": n.get("path") or (n["id"] if n.get("kind", "file") in ("file", "route", "config") else None),
+                "api": n.get("api") or "",
+                "path": n.get("path") or (n["id"] if n.get("kind", "file") in ("file", "route", "config", "asset") else None),
                 "uses": n["uses"],
                 "used_by": n["used_by"],
                 "degree": n["degree"],
@@ -684,7 +737,8 @@ aside a:hover { text-decoration: underline; }
   <h3>Shapes</h3>
   <div class="legend-shapes">
     ● file &nbsp; ◆ route / entry &nbsp; ■ datastore<br>
-    ⬢ external service &nbsp; ▲ job / cron<br>
+    ⬢ external service &nbsp; ▲ job / cron &nbsp; ★ asset / media<br>
+    ▬ lib / package &nbsp; ✚ env key<br>
     ring = shared across features · size = connections
   </div>
 </aside>
@@ -798,6 +852,7 @@ function tick() {
 
 const matches = n => !query || n.id.toLowerCase().includes(query)
   || (n.caveman || '').toLowerCase().includes(query)
+  || (n.api || '').toLowerCase().includes(query)
   || (n.feature || '').toLowerCase().includes(query);
 const inFocus = n => !focusFeature || n.feature === focusFeature
   || (focusFeature && neighbours.get(n.id) && [...neighbours.get(n.id)]
@@ -823,6 +878,27 @@ function shape(p, x, y, r, kind) {
     p.closePath();
   } else if (kind === 'job') {
     p.moveTo(x, y - r); p.lineTo(x + r, y + r * 0.8); p.lineTo(x - r, y + r * 0.8); p.closePath();
+  } else if (kind === 'lib') {
+    const w = r * 1.25, h = r * 0.72;
+    p.moveTo(x - w + h, y - h); p.lineTo(x + w - h, y - h);
+    p.arc(x + w - h, y, h, -Math.PI / 2, Math.PI / 2);
+    p.lineTo(x - w + h, y + h);
+    p.arc(x - w + h, y, h, Math.PI / 2, -Math.PI / 2);
+    p.closePath();
+  } else if (kind === 'env') {
+    const a = r * 0.38;
+    p.moveTo(x - a, y - r); p.lineTo(x + a, y - r); p.lineTo(x + a, y - a);
+    p.lineTo(x + r, y - a); p.lineTo(x + r, y + a); p.lineTo(x + a, y + a);
+    p.lineTo(x + a, y + r); p.lineTo(x - a, y + r); p.lineTo(x - a, y + a);
+    p.lineTo(x - r, y + a); p.lineTo(x - r, y - a); p.lineTo(x - a, y - a);
+    p.closePath();
+  } else if (kind === 'asset') {
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.46 : r;
+      const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+      i ? p.lineTo(px, py) : p.moveTo(px, py);
+    }
+    p.closePath();
   } else { p.arc(x, y, r, 0, Math.PI * 2); }
 }
 
@@ -934,6 +1010,7 @@ function select(id) {
   if (!id) { box.innerHTML = '<p class="empty">Click a node to inspect it.</p>'; return; }
   const n = index.get(id);
   const meta = [n.feature || 'orphan', n.kind];
+  if (n.api) meta.unshift(n.api);
   if (n.shared) meta.push('shared');
   if (n.entry) meta.push('entry point');
   box.innerHTML =

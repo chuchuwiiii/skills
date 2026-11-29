@@ -1,6 +1,6 @@
 # LANGUAGES
 
-Per-ecosystem lookup for MAP and FIX. The graph format, the phases and the script are language-neutral — only these four things change per stack: **what to read**, **what to skip**, **what to grep**, **how to verify**.
+Per-ecosystem lookup for MAP and FIX. The graph format, the phases and the script are language-neutral — only these six things change per stack: **what to read**, **what to skip**, **what to grep**, **where the assets live**, **how routes/libs/env are declared**, **how to verify**.
 
 Read this when mapping or fixing a repo whose stack you don't already know cold. Skip it for a pure JS/TS repo — `map.md` alone covers that.
 
@@ -67,7 +67,9 @@ Add these to `map.md`'s never-read table for the ecosystem in play.
 | C/C++     | `build/`, `cmake-build-*/`, `third_party/`, `*.o`, `*.so`, moc/ui generated                                          | `conan.lock`                                                    | `test/`, `*_test.cc`, `*_unittest.cc`                    |
 | Elixir    | `_build/`, `deps/`, `priv/static`                                                                                    | `mix.lock`                                                      | `test/`                                                  |
 
-Universal skips (any stack): `.env*`, `*.properties` except `.env.example`, formatter/lint config (`.prettierrc*`, `.editorconfig`, `eslint.config.*`, `ruff.toml`, `.rubocop.yml`, `.golangci.yml`, `rustfmt.toml`, `.clang-format`, `checkstyle.xml`, `.php-cs-fixer.php`, `analysis_options.yaml`, `.swiftformat`, and any other stack's equivalent), assets, i18n bundles, fixtures, CI workflows.
+Universal skips (any stack): `.env*`, `*.properties` except `.env.example`, formatter/lint config (`.prettierrc*`, `.editorconfig`, `eslint.config.*`, `ruff.toml`, `.rubocop.yml`, `.golangci.yml`, `rustfmt.toml`, `.clang-format`, `checkstyle.xml`, `.php-cs-fixer.php`, `analysis_options.yaml`, `.swiftformat`, and any other stack's equivalent), i18n bundles, fixtures, CI workflows.
+
+Skipping means **not reading**. Media assets are still mapped as `kind: "asset"` nodes from the filename and size alone — see §6 and `map.md` §6. The rows above skip *compiled asset output* (`public/assets`, `priv/static`, `public/build`, `.next/static`); map the source asset that produced it, not the copy.
 
 ## 3. Grep — symbols and edges
 
@@ -96,7 +98,7 @@ An edge only counts once both endpoints are node ids (repo-relative paths).
 
 | Ecosystem        | Rule                                                                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| JS/TS            | Relative paths + `tsconfig`/`jsconfig` `paths` aliases (`@/lib/auth` → `lib/auth.ts`). Bare specifier = external node.                                       |
+| JS/TS            | Relative paths + `tsconfig`/`jsconfig` `paths` aliases (`@/lib/auth` → `lib/auth.ts`). Bare specifier = `kind: "lib"` node (§7).                             |
 | Python           | Dotted module → path (`app.services.billing` → `app/services/billing.py`); `__init__.py` re-exports mean the real owner may be a sibling.                    |
 | Go               | Module path prefix from `go.mod` strips to a directory; **the package dir is the node**, not the file — one node per package is usually right.               |
 | Rust             | `crate::a::b` → `src/a/b.rs` or `src/a/b/mod.rs`; `super::` is relative; other workspace crates are their own subtree.                                       |
@@ -139,6 +141,89 @@ An edge only counts once both endpoints are node ids (repo-relative paths).
 
 Rules that don't change: **baseline red → stop**, green → red → revert the touched paths. Never install a toolchain to create a gate that the repo doesn't already have — if there's no check available, say so and let the user decide before editing.
 
+## 6. Assets — where media lives and how it's referenced
+
+`map.md` §6 maps images, video, audio and fonts as `kind: "asset"` nodes. Almost none of them are reached by an import statement, so the edge comes from a **basename grep** plus the per-ecosystem reference syntax below.
+
+| Ecosystem | Assets live in | Referenced by |
+| --- | --- | --- |
+| JS/TS | `public/`, `static/`, `src/assets/` | `import logo from './logo.png'`, `<img src=`, `next/image` `src`, css `url(...)`, absolute `/hero.mp4` strings |
+| Python | `static/`, `media/`, app-level `static/<app>/` | Django `{% static 'x.png' %}` / `STATICFILES_DIRS`, Flask `url_for('static', ...)` |
+| Go | `web/static/`, `assets/` | `//go:embed` directives (the embed line **is** the edge), handler `http.FileServer` roots |
+| Rust | `assets/`, `static/` | `include_bytes!` / `include_str!`, `rust-embed` derive, server static mount |
+| JVM | `src/main/resources/static/`, Android `res/drawable*`, `res/raw` | `R.drawable.x` / `R.raw.x`, Compose `painterResource(R.drawable.x)`, classpath resource strings |
+| .NET | `wwwroot/`, `Resources/` | `<EmbeddedResource>` in the `.csproj`, `~/img/x.png` paths in Razor |
+| Ruby | `app/assets/images`, `app/javascript`, `public/` | `image_tag "x.png"`, `asset_path`, `image-url()` in scss |
+| PHP | `public/`, `resources/` | Laravel `asset('img/x.png')`, `Vite::asset`, Blade `{{ asset(...) }}` |
+| Swift | `Assets.xcassets`, bundle resources, SPM `resources:` | `UIImage(named:)`, SwiftUI `Image("name")`, `Bundle.main.url(forResource:)` — the **catalog is one node**, not one per imageset |
+| Dart | `assets/` declared in `pubspec.yaml` | the `flutter: assets:` list **is** the manifest, then `Image.asset('assets/x.png')`, `rootBundle.load` |
+| C/C++ | `res/`, `assets/`, Qt `.qrc` | `.qrc` resource files, `:/path` strings, CMake `install(FILES ...)` |
+| Elixir | `assets/`, `priv/static` (built output) | `~p"/images/x.png"`, `static_paths/0` in the web module |
+
+Rules that don't change:
+
+- **Never open the file.** Path, extension and byte size are the whole line.
+- **The asset manifest outranks the grep** — `pubspec.yaml`'s `assets:`, a `.qrc`, `//go:embed`, a `.csproj` `<EmbeddedResource>` each list assets and their owner in one place.
+- **Roll up catalogs and icon sets** into one node: `Assets.xcassets`, `res/drawable/`, `public/icons/`.
+- A CDN or bucket that serves media is `kind: "external"`, not `asset` — the asset node is the file in the repo.
+
+## 7. Routes, libs and env
+
+`map.md` §7–§9 map the API surface, the dependency list and the config surface. All three are declared, not imported — so all three need per-ecosystem syntax.
+
+**Routes** — where the method+path for a `kind: "route"` node's `api` field comes from:
+
+| Ecosystem | Declared by |
+| --- | --- |
+| JS/TS | file-based (Next `app/**/route.ts` + `page.tsx`, Nuxt `server/api/**`, SvelteKit `+server.ts`, Remix routes) or registration (`app.get(`, `router.post(`, Hono `app.on`, NestJS `@Get()` / `@Controller`) |
+| Python | Django `urls.py` `path(...)`, DRF routers · FastAPI `@app.get` / `@router.post` · Flask `@app.route` |
+| Go | `mux.HandleFunc` / chi `r.Post(` / gin `r.GET(` / echo — the registration file is the route table |
+| Rust | axum `Router::new().route("/x", post(h))`, actix `#[get("/x")]` |
+| JVM | Spring `@GetMapping` / `@RequestMapping`, Ktor `routing { get("/x") }`, JAX-RS `@Path` |
+| .NET | `app.MapGet("/x", ...)` in `Program.cs`, or `[HttpGet("x")]` on a controller action |
+| Ruby | `config/routes.rb` **is** the table — verb, path and controller#action in one line |
+| PHP | `routes/web.php` / `routes/api.php` (`Route::post`), Symfony `#[Route(...)]` attributes |
+| Swift | Vapor `app.post("x")`; on iOS the "routes" are screens/deeplinks (`URL` scheme handlers) |
+| Dart | `go_router` route table, shelf `Router()..get(...)`; screens are routes in a Flutter app |
+| Elixir | `router.ex` `scope`/`get`/`post` blocks, plus `live` routes |
+
+Auth for `rbac` comes from the same place: middleware chain, guard, decorator, pipeline (`pipe_through :auth`), or filter attribute.
+
+**Libs** — how an import string maps to the dep name used as the node `id`:
+
+| Ecosystem | Dep list | Import → id |
+| --- | --- | --- |
+| JS/TS | `dependencies` in `package.json` | bare specifier, scope included (`@tanstack/react-query`); subpath stripped (`date-fns/locale` → `date-fns`) |
+| Python | `pyproject.toml` / `requirements*.txt` | top-level import name may differ from the dist name (`import yaml` → `pyyaml`) — record the dist name |
+| Go | `require` block in `go.mod` (direct only, no `// indirect`) | module path, major-version suffix included |
+| Rust | `[dependencies]` in `Cargo.toml` | crate name, `_` ↔ `-` normalized |
+| JVM | `pom.xml` / `build.gradle` | artifactId (drop the groupId — ids may not contain `:`) |
+| .NET | `PackageReference` in `*.csproj` | package id; `using` namespaces usually mirror it |
+| Ruby | `Gemfile` (skip `:development, :test` groups) | gem name |
+| PHP | `require` in `composer.json` | `vendor/package`; PSR-4 prefix maps `use` statements to it |
+| Swift | `Package.swift` `dependencies` / `Podfile` | product/pod name — that's what `import` names |
+| Dart | `dependencies:` in `pubspec.yaml` (not `dev_dependencies`) | package name from `package:<name>/...` |
+| C/C++ | `find_package` / `target_link_libraries` / conan | package or target name |
+| Elixir | `deps` in `mix.exs` | hex package atom |
+
+**Env** — the grep that finds every reader of a key:
+
+| Ecosystem | Access pattern | Also declared in |
+| --- | --- | --- |
+| JS/TS | `process.env.X`, `import.meta.env.X`, `Deno.env.get`, `Bun.env` | `.env.example`, `next.config` `env`, deploy config |
+| Python | `os.environ["X"]`, `os.getenv("X")`, pydantic `BaseSettings` fields | `settings.py`, `.env.example` |
+| Go | `os.Getenv("X")`, `os.LookupEnv`, envconfig struct tags | `Dockerfile` `ENV`, compose `environment:` |
+| Rust | `std::env::var("X")`, `env!`/`option_env!`, `dotenvy` | `.env.example` |
+| JVM | `System.getenv("X")`, `@Value("${x}")`, `@ConfigurationProperties` | `application.{yml,properties}` |
+| .NET | `Configuration["X"]`, `IOptions<T>`, `Environment.GetEnvironmentVariable` | `appsettings*.json` |
+| Ruby | `ENV["X"]`, `ENV.fetch("X")`, `Rails.application.credentials` | `config/*.yml` |
+| PHP | `env('X')`, `getenv('X')`, `$_ENV` | `config/*.php` (Laravel reads `env()` only there) |
+| Swift | `ProcessInfo.processInfo.environment["X"]`, xcconfig / `Info.plist` keys | `*.xcconfig` |
+| Dart | `Platform.environment`, `String.fromEnvironment` (`--dart-define`) | build scripts |
+| Elixir | `System.get_env("X")`, `System.fetch_env!` | `config/runtime.exs` |
+
+Rules that don't change: **names only, never values**; a key read from client-side code is public by definition; a key in the deploy config that no code reads is dead.
+
 ## Polyglot repos
 
 A fullstack repo is normal, not a special case. One graph covers it all.
@@ -157,6 +242,8 @@ Derive the same five answers and carry on — the format doesn't care:
 2. Which directory is build output? → skip it.
 3. What marks a symbol public? → grep that.
 4. How does one file name another? → that's the edge, resolve it to a path.
-5. What command tells you the repo still compiles? → that's the FIX gate.
+5. Where does media live and what string points at it? → that's the asset node and its edge.
+6. How are routes declared, deps listed, env keys read? → that's the route, lib and env layer.
+7. What command tells you the repo still compiles? → that's the FIX gate.
 
 If a language has no visibility marker or no import syntax, fall back to §4's reference-grep and config-reading tactics.

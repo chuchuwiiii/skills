@@ -1,6 +1,6 @@
 ---
 name: tidy-map
-description: Use when the user types /tidy-map, wants to see how a codebase fits together so each change can be visualized in context, or — for an LLM — needs to understand the existing codebase before implementing something new, so the new work reuses existing files, components, and API routes instead of duplicating them. Also answers "what uses X?", "what breaks if X changes?", "does X already exist?" against an already-mapped repo. Works on any language, framework, or fullstack/polyglot repo. Scans the repo into a caveman-compressed knowledge graph (.tidy/graph.json) and renders an interactive force-directed graph plus grep-friendly markdown. First of three sibling skills — tidy-map builds the graph, tidy-find (/tidy-find) triages cleanup leads from it, tidy (/tidy <ID>) applies one named fix.
+description: Use when the user types /tidy-map, wants to see how a codebase fits together so each change can be visualized in context, or — for an LLM — needs to understand the existing codebase before implementing something new, so the new work reuses existing files, components, and API routes instead of duplicating them. Also answers "what uses X?", "what breaks if X changes?", "does X already exist?" against an already-mapped repo. Works on any language, framework, or fullstack/polyglot repo. Scans the repo — source, API routes, dependencies, env keys and media assets — into a caveman-compressed knowledge graph (.tidy/graph.json) and renders an interactive force-directed graph plus grep-friendly markdown. First of three sibling skills — tidy-map builds the graph, tidy-find (/tidy-find) triages cleanup leads from it, tidy (/tidy <ID>) applies one named fix.
 ---
 
 # Tidy · MAP
@@ -19,9 +19,9 @@ Language-agnostic: the graph format and this skill care about files, symbols and
 
 | Path | Written by | What it is |
 | --- | --- | --- |
-| `.tidy/graph.json` | **you** | Features, nodes (caveman line + symbols), directed edges. The source of truth. |
+| `.tidy/graph.json` | **you** | Features, nodes (caveman line + symbols), asset nodes, directed edges. The source of truth. |
 | `.tidy/index.html` | script | Interactive graph — drag, zoom, search, click for caveman line and both edge lists. |
-| `.tidy/contexts.md` | script | Index: feature pointers, shared, external, orphans, feature edges. |
+| `.tidy/contexts.md` | script | Index: feature pointers, API surface, libs, env keys, shared, external, orphans, feature edges. |
 | `.tidy/features/<name>.md` | script | Per-feature entries with `→ uses` / `← used by`. What you grep. |
 
 **One rule.** `graph.json` is the only file you author here — never hand-edit the script's output.
@@ -38,7 +38,7 @@ Language-agnostic: the graph format and this skill care about files, symbols and
 ## When to use
 
 - `/tidy-map` — full or incremental map (see Modes).
-- "what uses X?", "what breaks if I change X?", "is there already something that does X?" — answer from the graph, don't re-read source.
+- "what uses X?", "what breaks if I change X?", "is there already something that does X?", "what reads this env key?", "is this dependency still used?" — answer from the graph, don't re-read source.
 - **Before building anything** — check the graph first so new code reuses existing files, components and API routes instead of duplicating them.
 - **Automatically, after every commit** — this is the only phase safe to hook, because it touches no source. `hooks/` holds the two scripts, `../install.sh --hook` wires them into git `post-commit`. See **Running as a Post Hook** in `map.md`.
 
