@@ -4,33 +4,25 @@
 
 # Chuwii's Skills
 
-### tidy
-
-For agents that write a lot of code and leave a mess behind.
-
-Knowing whether an agent is about to duplicate a function, misplace a file, or quietly grow a god file is hard to catch by hand. These skills give the agent a map of your codebase first, so it reuses what's there instead of reinventing it.
-
 ## Install
 
 ```bash
 npx skills@latest add chuwong35122/skills
 ```
 
-## Why use it?
+### Dependencies
 
-**Agents don't know what already exists.** Without a knowledge map of the codebase, an agent will write second `formatCurrency` instead of importing it from your `utils` folder. This logic duplication rots your codebase in every agent session.
+Some skills call other skills. Install the ones you use.
 
-**tidy** creates up-to-date graph of your repo (files, symbols, and dependencies) that any agent can check before writing new code, and that surfaces cleanup opportunities (duplicates, dead code, god files).
-
-## Reference
-
-- **[tidy-map](archived/tidy/tidy-map)** (`/tidy-map`): Scans your repo and builds `.tidy/graph.json`, a compressed knowledge graph of every file. Renders it as an interactive graph in HTML, and grep-friendly markdown. Touches no source. Runs automatically after each git commit if hook is installed.
-- **[tidy-find](archived/tidy/tidy-find)** (`/tidy-find`): Reads the graph and triages it into a ranked list of real findings: duplicate functions, code that should've been reused, misplaced modules, dead code, god files.
-- **[tidy](archived/tidy/tidy)** (`/tidy <finding>`): Securely apply fixes (tidy-up your code) from `/tidy-find`.
-
-Works on any language or framework. The graph knows about files, symbols, and edges, never syntax.
-
-<img src="assets/tidy-graph.png" width="600" alt="knowledge graph generated from tidy skill" />
+| Skill                                         | Needs                                                    | Install                                                                               |
+| --------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `cook-it`                                     | `cull-worktrees`, `to-stack-pr`, `benchmark`             | this repo                                                                             |
+|                                               | `file-pr`, `babysit-pr`                                  | `npx skills@latest add t3dotgg/tstack --skill file-pr --skill babysit-pr`             |
+|                                               | `grill-with-docs`                                        | `npx skills@latest add mattpocock/skills --skill grill-with-docs`                     |
+|                                               | `karpathy-guidelines`                                    | `npx skills@latest add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines` |
+| `to-stack-pr`                                 | `cook-it` (per-layer steps), `file-pr`, `babysit-pr`     | this repo + tstack line above                                                         |
+| `changelog-users`                             | `changelog` (optional, translates it when present)       | this repo                                                                             |
+| `cull-worktrees`, `changelog`, `exec-summary` | none, only [`gh`](https://cli.github.com) for PR lookups | —                                                                                     |
 
 ---
 
@@ -39,6 +31,38 @@ Works on any language or framework. The graph knows about files, symbols, and ed
 For turning long docs, PRs and tickets into something a decision-maker reads in a minute.
 
 **[exec-summary](exec-summary)** (`/exec-summary <file | url | PR/issue | text>`): Reads the source (documents, GitHub/GitLab PRs and issues, Jira/Linear tickets) and writes a ~200-word summary: problem, proposed solution(s), stakeholders, tradeoffs, next action, and sources. Facts from the source only, never invented. Gaps go in a **Note** instead of guesses.
+
+---
+
+### cook-it
+
+Let your agent do your job precisely while you're sitting in the chair.
+
+**[cook-it](cook-it)** (`/cook-it <issue | PR | task>`): Hand off an issue or PR while you half-watch. Writes a failing test first, implements by reusing existing code, proves it (screenshots before/after for UI), gets one review, opens a PR that mentions the issue with a Before/After table, then babysits CI until it's ready. Never merges; you do.
+
+---
+
+### cull-worktrees
+
+Merged PRs leave worktrees behind. This cleans them up.
+
+**[cull-worktrees](cull-worktrees)** (`/cull-worktrees [repo | PR | worktree]`): Finds worktrees whose PRs are merged and removes them along with their local branches. Skips anything with uncommitted or unpushed work, open, closed or missing PRs, and never uses `--force`. `cook-it` runs it at the start of each run and after a merge.
+
+---
+
+### to-stack-pr
+
+Big PRs don't get reviewed. Small stacked ones do.
+
+**[to-stack-pr](to-stack-pr)** (`/to-stack-pr <issue | PR | branch | task>`): Slices a large feature into 2–5 stacked PRs (schema → logic → API → UI → cleanup), each building and passing tests on its own. Builds new work layer by layer, or splits an existing PR without touching it. Every PR carries a stack table, and lower-layer fixes restack the rest with `git rebase --update-refs`. `cook-it` calls it when a task is too big for one PR.
+
+---
+
+### benchmark
+
+"It's faster" isn't proof. A table is.
+
+**[benchmark](benchmark)** (`/benchmark [PR | branch | commits | metric]`): Measures before vs after on the same machine, device and data, across **web** (INP, LCP, chunk sizes), **iOS** (launch, hitches, memory, app size), **backend** (p95 latency, RPS, `EXPLAIN ANALYZE`) and **security** (vulnerable deps, semgrep findings, secrets, headers), plus CPU / RAM for any of them. Runs each side ≥ 5 times, reports medians in one Metric / Before / After / Δ table per domain, and marks small deltas as noise instead of wins. `cook-it` calls it for perf, size, query or security changes.
 
 ---
 
