@@ -32,13 +32,27 @@ This request grants test permission over "ask first" project rules. "How to test
    - Else `git fetch origin`, then `git worktree add -b <branch> ../<repo>.worktrees/<branch> origin/<default>` (given PR: `git worktree add ../<repo>.worktrees/<branch> <pr-branch>`).
    - `cd` in, install deps, copy `.env*` from the main checkout.
 1. **Understand.** `gh issue view <ref> --comments` · `gh pr view <ref> --comments` · `gh pr diff <ref>` + linked issues. Unclear in a way that matters → `/grill-with-docs`; else pick defaults and note them. Too big for one PR → `/to-stack-pr`; the gate applies to every layer.
-2. **Test first.** Failing test, watch it fail (`/karpathy-guidelines`). No test setup → smallest repro. UI → **before** screenshot.
+2. **Test first.** Failing test, watch it fail (`/karpathy-guidelines`). No test setup → smallest repro. UI → **before** screenshot (see Capturing evidence).
 3. **Implement.** Smallest change that goes green. Reuse existing code. Pure functions, side effects at the edges.
-4. **Prove.** Tests and CI pass. UI → **after** screenshot, same page and state. Perf, size, query or security change → `/benchmark`, put its table in the PR body.
+4. **Prove.** Tests and CI pass. UI → **after** screenshot, same page, state and capture steps. Perf, size, query or security change → `/benchmark`, put its table in the PR body.
 5. **Review + PR.** One round by a findings-only subagent; fix real findings, decline the rest with a reason. Rebase, then `/file-pr` (or push to the given PR).
 6. **Babysit.** `/babysit-pr` until the gate passes. Prove each fix before pushing. Don't end your turn while checks run.
 7. **Hand off.** Stop your dev servers, unwatch, report. Keep the worktree.
 8. **Clean up.** After merge → `/cull-worktrees <PR>`.
+
+## Capturing evidence
+
+Every part of the change visible, before and after. One screenshot per hidden part if it won't fit in one.
+
+| Change is…                                     | Do before capture                                           |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| Inside a collapsed card, accordion, menu, tab  | Expand / open it                                            |
+| In an overflowing container                    | Scroll it until the whole change is seen, capture each step |
+| Below or outside the viewport                  | Scroll the page to it, or take a full-page screenshot       |
+| Behind hover, focus, modal, toast, other state | Trigger that state                                          |
+
+- Same steps for before and after, so the pair matches.
+- Crop or annotate so the changed part is obvious.
 
 ## PR body
 
