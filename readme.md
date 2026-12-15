@@ -16,11 +16,11 @@ Some skills call other skills. Install the ones you use.
 
 | Skill                                         | Needs                                                    | Install                                                                               |
 | --------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `cook-it`                                     | `cull-worktrees`, `to-stack-pr`, `benchmark`             | this repo                                                                             |
-|                                               | `file-pr`, `babysit-pr`                                  | `npx skills@latest add t3dotgg/tstack --skill file-pr --skill babysit-pr`             |
+| `cook-it`                                     | `cull-worktrees`, `to-stack-pr`, `benchmark`, `babysit-pr` | this repo                                                                           |
 |                                               | `grill-with-docs`                                        | `npx skills@latest add mattpocock/skills --skill grill-with-docs`                     |
 |                                               | `karpathy-guidelines`                                    | `npx skills@latest add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines` |
-| `to-stack-pr`                                 | `cook-it` (per-layer steps), `file-pr`, `babysit-pr`     | this repo + tstack line above                                                         |
+| `to-stack-pr`                                 | `cook-it` (per-layer steps), `babysit-pr`                | this repo                                                                             |
+|                                               | `file-pr`                                                | `npx skills@latest add t3dotgg/tstack --skill file-pr`                                |
 | `changelog-users`                             | `changelog` (optional, translates it when present)       | this repo                                                                             |
 | `cull-worktrees`, `changelog`, `exec-summary` | none, only [`gh`](https://cli.github.com) for PR lookups | —                                                                                     |
 
@@ -38,7 +38,15 @@ For turning long docs, PRs and tickets into something a decision-maker reads in 
 
 Let your agent do your job precisely while you're sitting in the chair.
 
-**[cook-it](cook-it)** (`/cook-it <issue | PR | task>`): Hand off an issue or PR while you half-watch. Writes a failing test first, implements by reusing existing code, proves it (screenshots before/after for UI), gets one review, opens a PR that mentions the issue with a Before/After table, then babysits CI until it's ready. Never merges; you do.
+**[cook-it](cook-it)** (`/cook-it <issue | PR | task>`): Hand off an issue or PR while you half-watch. Writes a failing test first, implements by reusing existing code, proves it (screenshots before/after for UI), gets one review, opens a PR that mentions the issue with a Before/After table, then babysits CI until it's ready. Asks for missing input first (bug: screen + repro + expected result · feature: where, what, look, acceptance criteria · removal: tests and dependents go too). Never merges; you do.
+
+---
+
+### babysit-pr
+
+CI is slow. You don't need to stare at it.
+
+**[babysit-pr](babysit-pr)** (`/babysit-pr <PR>`): Watches a PR's checks and reviews, fixes real failures and findings, dismisses false positives with a reason, and rebases when BEHIND. Each wait times out after 5 minutes, then it reports ✅ ready, ⏳ pending or ⛔ blocked. Never merges. `cook-it` calls it after opening the PR.
 
 ---
 

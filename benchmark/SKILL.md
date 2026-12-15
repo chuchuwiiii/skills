@@ -1,6 +1,6 @@
 ---
 name: benchmark
-description: Before/after benchmark of a change as a table: web, iOS, backend, security, CPU/RAM. Use on /benchmark or when a change claims a perf, size, query or security win. Invoked as /benchmark [PR | branch | commits | metric].
+description: "Before/after benchmark of a change as a table: web, iOS, backend, security, CPU/RAM. Use on /benchmark or when a change claims a perf, size, query or security win. Invoked as /benchmark [PR | branch | commits | metric]."
 ---
 
 # Benchmark
