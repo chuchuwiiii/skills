@@ -41,7 +41,7 @@ This request grants test permission over "ask first" project rules. "How to test
      - Stack → one summary per layer, plus the split.
 2. **Test first.** Failing test, watch it fail (`/karpathy-guidelines`). No test setup → smallest repro. Capture **before** evidence for every change (see Capturing evidence).
 3. **Implement.** Smallest change at the root cause that goes green. Follow the Patterns; new pattern / dep / abstraction only if none fits, say why in the PR. No symptom patches (null guard, try/catch, retry, timeout bump, one-off `if`, skipped test) unless the cause is out of reach → list under Risks. Pure functions, side effects at the edges.
-4. **Prove.** Tests and CI pass. Capture **after** evidence for every change, same steps as before. No evidence → not done. Perf, size, query or security change → `/benchmark`, put its table in the PR body.
+4. **Prove.** `/verify` green, CI passes. Capture **after** evidence for every change, same steps as before. No evidence → not done. Perf, size, query or security change → `/benchmark`, put its table in the PR body.
 5. **Review + PR.** One round by a findings-only subagent (`model: sonnet`), also checks: fixes cause not symptom · matches existing patterns; fix real findings, decline the rest with a reason. Rebase, then open a real (not draft) PR with `gh pr create` (see PR body), or push to the given PR.
 6. **Babysit.** `/babysit-pr` until the gate passes or its 5-minute wait times out (→ ⏳ in the report). Prove each fix before pushing; same root-cause rule.
 7. **Hand off.** Stop your dev servers, unwatch, report. Keep the worktree.
