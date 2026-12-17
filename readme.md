@@ -44,9 +44,9 @@ Let your agent do your job precisely while you're sitting in the chair.
 
 ### verify
 
-Your linter already knows the rules. Make the agent obey it.
+Your linter already knows the rules. Nothing gets committed until it passes.
 
-**[verify](verify)** (`/verify [path | diff]`): Finds the repo's own gate (CLAUDE.md, package scripts, CI workflows, hooks, configs), runs format → lint → typecheck/compile → test → build with CI's flags, and fixes failures at the cause until green. Bans escape hatches: `eslint-disable`, `@ts-ignore`, `any`, loosening configs, skipping tests, `--no-verify`. `cook-it` calls it before proving a change.
+**[verify](verify)** (`/verify [path | diff]`): A mandatory gate before every commit and push. Finds the repo's own gate (CLAUDE.md, package scripts, CI workflows, hooks, configs), runs format → lint → typecheck/compile → test → build with CI's flags, and fixes failures at the cause until green. Bans escape hatches: `eslint-disable`, `@ts-ignore`, `any`, loosening configs, skipping tests, `--no-verify`. Blocks the commit until everything is green. `cook-it` runs it before every commit.
 
 ---
 
