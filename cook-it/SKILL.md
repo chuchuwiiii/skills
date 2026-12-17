@@ -33,15 +33,17 @@ This request grants test permission over "ask first" project rules. "How to test
    - Else `git fetch origin`, then `git worktree add -b <branch> ../<repo>.worktrees/<branch> origin/<default>` (given PR: `git worktree add ../<repo>.worktrees/<branch> <pr-branch>`).
    - `cd` in, install deps, copy `.env*` from the main checkout.
 1. **Understand.** `gh issue view <ref> --comments` · `gh pr view <ref> --comments` · `gh pr diff <ref>` + linked issues. Check **Required input**; missing → ask before step 2. Unclear in a way that matters → `/grill-with-docs`; else pick defaults and note them. Too big for one PR → `/to-stack-pr`; the gate applies to every layer.
+   - **Patterns.** Find 2–3 nearest existing examples of the same kind (route, component, query, test). Copy their structure, naming, errors, tests.
+   - 🐛 **Root cause.** Reproduce, trace symptom → first wrong value. Name it: `file:line — why`. Grep for other hits of the same cause.
    - **1b. Scope summary.** Before any test or code, show the user what will change, so they can redirect. Use `send_to_user` when available, else a plain message. Don't wait for a reply unless **Asking the user** applies; if they reply with changes, update the summary and re-post it before step 2.
      - Table, one row per change: `Area / file` · `What changes` · `Why`. Behavior, not code.
-     - Then: **Out of scope** (left untouched) · **Defaults picked** · **Risks** (migrations, shared code, behavior others rely on).
+     - Then: **Out of scope** (left untouched) · **Follows** (examples from Patterns) · **Root cause** (bugs) · **Defaults picked** · **Risks** (migrations, shared code, behavior others rely on).
      - Stack → one summary per layer, plus the split.
 2. **Test first.** Failing test, watch it fail (`/karpathy-guidelines`). No test setup → smallest repro. Capture **before** evidence for every change (see Capturing evidence).
-3. **Implement.** Smallest change that goes green. Reuse existing code. Pure functions, side effects at the edges.
+3. **Implement.** Smallest change at the root cause that goes green. Follow the Patterns; new pattern / dep / abstraction only if none fits, say why in the PR. No symptom patches (null guard, try/catch, retry, timeout bump, one-off `if`, skipped test) unless the cause is out of reach → list under Risks. Pure functions, side effects at the edges.
 4. **Prove.** Tests and CI pass. Capture **after** evidence for every change, same steps as before. No evidence → not done. Perf, size, query or security change → `/benchmark`, put its table in the PR body.
-5. **Review + PR.** One round by a findings-only subagent (`model: sonnet`); fix real findings, decline the rest with a reason. Rebase, then open a real (not draft) PR with `gh pr create` (see PR body), or push to the given PR.
-6. **Babysit.** `/babysit-pr` until the gate passes or its 5-minute wait times out (→ ⏳ in the report). Prove each fix before pushing.
+5. **Review + PR.** One round by a findings-only subagent (`model: sonnet`), also checks: fixes cause not symptom · matches existing patterns; fix real findings, decline the rest with a reason. Rebase, then open a real (not draft) PR with `gh pr create` (see PR body), or push to the given PR.
+6. **Babysit.** `/babysit-pr` until the gate passes or its 5-minute wait times out (→ ⏳ in the report). Prove each fix before pushing; same root-cause rule.
 7. **Hand off.** Stop your dev servers, unwatch, report. Keep the worktree.
 8. **Clean up.** After merge → `/cull-worktrees <PR>`.
 
@@ -110,6 +112,8 @@ Closes #<issue>
 <before / after evidence: screenshots, or output blocks for invisible layers>
 
 <benchmark table, if any>
+
+**Root cause:** <file:line — why> (bugs)
 
 **Proof:** <tests added + checks run>
 ```
