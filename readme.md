@@ -16,7 +16,7 @@ Some skills call other skills. Install the ones you use.
 
 | Skill                                         | Needs                                                    | Install                                                                               |
 | --------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `cook-it`                                     | `cull-worktrees`, `to-stack-pr`, `benchmark`, `babysit-pr` | this repo                                                                           |
+| `cook-it`                                     | `cull-worktrees`, `to-stack-pr`, `benchmark`, `babysit-pr`, `verify` | this repo                                                                           |
 |                                               | `grill-with-docs`                                        | `npx skills@latest add mattpocock/skills --skill grill-with-docs`                     |
 |                                               | `karpathy-guidelines`                                    | `npx skills@latest add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines` |
 | `to-stack-pr`                                 | `cook-it` (per-layer steps), `babysit-pr`                | this repo                                                                             |
@@ -39,6 +39,14 @@ For turning long docs, PRs and tickets into something a decision-maker reads in 
 Let your agent do your job precisely while you're sitting in the chair.
 
 **[cook-it](cook-it)** (`/cook-it <issue | PR | task>`): Hand off an issue or PR while you half-watch. Writes a failing test first, implements by reusing existing code, proves it (screenshots before/after for UI), gets one review, opens a PR that mentions the issue with a Before/After table, then babysits CI until it's ready. Asks for missing input first (bug: screen + repro + expected result · feature: where, what, look, acceptance criteria · removal: tests and dependents go too). Never merges; you do.
+
+---
+
+### verify
+
+Your linter already knows the rules. Nothing gets committed until it passes.
+
+**[verify](verify)** (`/verify [path | diff]`): A mandatory gate before every commit and push. Finds the repo's own gate (CLAUDE.md, package scripts, CI workflows, hooks, configs), runs format → lint → typecheck/compile → test → build with CI's flags, and fixes failures at the cause until green. Bans escape hatches: `eslint-disable`, `@ts-ignore`, `any`, loosening configs, skipping tests, `--no-verify`. Blocks the commit until everything is green. `cook-it` runs it before every commit.
 
 ---
 
