@@ -56,7 +56,7 @@ Classify the task, then check the issue / PR / prompt has every **From the user*
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | 🐛 Bug      | Page / menu / screen · steps to reproduce                                                                                                    | Expected result                     | Test case asserting the expected result · before/after screenshot (or `/benchmark` for perf bugs)       |
 | ✨ Feature  | Where it lives · what it does · what it looks like (front-end: mockup, reference or description) · acceptance criteria (perf, networking, queries, …) | Acceptance criteria are the checks | Captured evidence per criterion · DB schema shown when it changes · `/benchmark` for perf criteria      |
-| 🗑️ Removal  | What to remove                                                                                                                               | —                                   | Its tests and dependents removed too (SQL schema / migrations, types, constants, routes, assets, deps) · `grep` showing zero references · typecheck + build pass |
+| 🗑️ Removal  | What to remove                                                                                                                               | —                                   | Its tests and dependents removed too (SQL schema / migrations, types, constants, routes, assets, deps) · `grep` showing zero references · `/verify` green |
 
 - Mixed task (e.g. feature that removes old code) → apply every matching row.
 - Put the user's answers in the PR body, so the reviewer sees the target.
@@ -126,7 +126,7 @@ Closes #<issue>
 
 ## Ready gate
 
-On the latest commit: every Required input deliverable met · before/after evidence for every row of the change table · proof covers the whole diff · required checks green · bot findings fixed or dismissed · no changes requested · up to date and mergeable. Before each push: auto-merge off, not queued.
+On the latest commit: `/verify` green · every Required input deliverable met · before/after evidence for every row of the change table · proof covers the whole diff · required checks green · bot findings fixed or dismissed · no changes requested · up to date and mergeable. Before each push: auto-merge off, not queued.
 
 ## Asking the user
 
