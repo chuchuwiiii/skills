@@ -21,8 +21,8 @@ Some skills call other skills. Install the ones you use.
 |                                               | `karpathy-guidelines`                                    | `npx skills@latest add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines` |
 | `to-stack-pr`                                 | `cook-it` (per-layer steps), `babysit-pr`                | this repo                                                                             |
 |                                               | `file-pr`                                                | `npx skills@latest add t3dotgg/tstack --skill file-pr`                                |
-| `changelog-users`                             | `changelog` (optional, translates it when present)       | this repo                                                                             |
-| `cull-worktrees`, `changelog`, `exec-summary` | none, only [`gh`](https://cli.github.com) for PR lookups | —                                                                                     |
+| `releasenotes-user`                           | `releasenotes` (optional, translates its output)         | this repo                                                                             |
+| `cull-worktrees`, `releasenotes`, `exec-summary` | none, only [`gh`](https://cli.github.com) for PR lookups | —                                                                                     |
 
 ---
 
@@ -82,16 +82,16 @@ Big PRs don't get reviewed. Small stacked ones do.
 
 ---
 
-### changelog
+### releasenotes
 
 For keeping `CHANGELOG.md` readable by humans, not a git log dump.
 
-**[changelog](changelog)** (`/changelog [release <version> | init | <PR · stack · issue · doc · text>]`): Follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Turns commits since the last tag, or the PRs, stacked PRs, issues and docs you point it at, into user-facing entries under `[Unreleased]` (Added, Changed, Deprecated, Removed, Fixed, Security), cuts releases with dates and compare links, and bumps the SemVer version on release.
+**[releasenotes](releasenotes)** (`/releasenotes [release <version> | init | <PR · stack · issue · doc · text>]`): Follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). Turns commits since the last tag, or the PRs, stacked PRs, issues and docs you point it at, into user-facing entries under `[Unreleased]` (Added, Changed, Deprecated, Removed, Fixed, Security), cuts releases with dates and compare links, and bumps the SemVer version on release.
 
 ---
 
-### changelog-users
+### releasenotes-user
 
 For telling users what's new, without the jargon.
 
-**[changelog-users](changelog-users)** (`/changelog-users [release [version] | <PR · stack · issue · doc · text>]`): Writes short, plain-language release notes in `WHATS_NEW.md`, grouped as New, Better and Fixed, plus Heads up when users need to act. Translates your technical changelog when one exists. Skips specs, security details and implementation. Install alongside `changelog`.
+**[releasenotes-user](releasenotes-user)** (`/releasenotes-user [release [version] | <PR · stack · issue · doc · text>]`): Writes short, plain-language release notes in `WHATS_NEW.md`, grouped as New, Better and Fixed, plus Heads up when users need to act. Translates your technical changelog when one exists. Skips specs, security details and implementation. Asks each run whether to show GitHub issues and PRs; if so, adds their before/after screenshots. Install alongside `releasenotes`.

@@ -1,6 +1,6 @@
 ---
-name: changelog
-description: Create or update a changelog following Keep a Changelog 1.1.0 and SemVer. Use on /changelog, or when the user wants to update, write, start or release the changelog. Invoked as /changelog [release [version|major|minor|patch]|init|<PR|stack|issue|doc|text>].
+name: releasenotes
+description: Create or update a changelog following Keep a Changelog 1.1.0 and SemVer. Use on /releasenotes, or when the user wants to update, write, start or release the changelog. Invoked as /releasenotes [release [version|major|minor|patch]|init|<PR|stack|issue|doc|text>].
 ---
 
 <!-- Source: https://keepachangelog.com/en/1.1.0/ -->
@@ -21,11 +21,11 @@ Curated, user-facing notable changes per version. Not a git log dump.
 
 | Input | Do |
 |---|---|
-| `/changelog` | Commits since last tag (`git log <tag>..HEAD --no-merges`) → `[Unreleased]` |
-| `/changelog <refs>` | Only those refs, no log scan |
-| `/changelog <text>` | Add that one entry |
-| `/changelog release [version\|major\|minor\|patch]` | Bump (§5) + release |
-| `/changelog init` | Create file, backfill from tags |
+| `/releasenotes` | Commits since last tag (`git log <tag>..HEAD --no-merges`) → `[Unreleased]` |
+| `/releasenotes <refs>` | Only those refs, no log scan |
+| `/releasenotes <text>` | Add that one entry |
+| `/releasenotes release [version\|major\|minor\|patch]` | Bump (§5) + release |
+| `/releasenotes init` | Create file, backfill from tags |
 
 ## 3. Read refs
 
