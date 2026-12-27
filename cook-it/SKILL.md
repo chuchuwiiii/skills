@@ -36,7 +36,7 @@ This request grants test permission over "ask first" project rules. "How to test
    - **Patterns.** Find 2–3 nearest existing examples of the same kind (route, component, query, test). Copy their structure, naming, errors, tests.
    - 🐛 **Root cause.** Reproduce, trace symptom → first wrong value. Name it: `file:line — why`. Grep for other hits of the same cause.
    - **1b. Scope summary.** Before any test or code, show the user what will change, so they can redirect. Use `send_to_user` when available, else a plain message. Don't wait for a reply unless **Asking the user** applies; if they reply with changes, update the summary and re-post it before step 2.
-     - Table, one row per change: `Area / file` · `What changes` · `Why`. Behavior, not code.
+     - Table, one row per change: `#` · `Change` (`New | Changed | Removed: <short name>`) · `Area / file` · `What changes` · `Why`. Behavior, not code.
      - Then: **Out of scope** (left untouched) · **Follows** (examples from Patterns) · **Root cause** (bugs) · **Defaults picked** · **Risks** (migrations, shared code, behavior others rely on).
      - Stack → one summary per layer, plus the split.
 2. **Test first.** Failing test, watch it fail (`/karpathy-guidelines`). No test setup → smallest repro. Capture **before** evidence for every change (see Capturing evidence).
@@ -91,7 +91,32 @@ No UI? Display the result itself. Capture real output (code block or terminal sc
 | Behind hover, focus, modal, toast, other state | Trigger that state                                          |
 
 - Same steps for before and after, so the pair matches.
-- Crop or annotate so the changed part is obvious.
+- **Box every change** (see Marking changes). An unboxed UI screenshot is not evidence.
+
+### Marking changes
+
+Draw a labelled box around each new, changed or removed part, so the user sees the updated scope at a glance.
+
+| Box       | Meaning                    | Where                                                       |
+| --------- | -------------------------- | ----------------------------------------------------------- |
+| 🟩 New     | Did not exist before       | After: the new part. Before: no box, say "not there yet"    |
+| 🟧 Changed | Existed, looks/acts differently | Same part in both before and after                     |
+| 🟥 Removed | Gone                       | Before: the old part. After: no box, say "removed"          |
+
+- Label = the row's `#` + `Change` cell from the PR change table, word for word: row `2 | New: promo code field` → label `2 New: promo code field`. Same label in before and after.
+- Every UI row has a box, every box has a row. Box with no row → add the row, or it's out of scope. One row in several places → same label on each.
+- Box the smallest element that holds the whole change, not the page or section. Box only this task's changes.
+- Boxes must not hide the change. Labels overlap → split into several screenshots.
+- **Web:** reach the final state and scroll first, then run [scripts/mark-changes.js](scripts/mark-changes.js) in the page and call it, then screenshot. Scrolled or resized → call it again.
+  ```js
+  markChanges([["#save", "Changed", 1, "save button"], ["#promo", "New", 2, "promo code field"]]);
+  ```
+- **iOS, desktop, or no page access:** draw on the image, in image pixels:
+  ```sh
+  magick in.png -fill none -stroke '#16a34a' -strokewidth 6 -draw 'roundrectangle X1,Y1 X2,Y2 8,8' \
+    -stroke none -fill '#16a34a' -pointsize 32 -annotate +X1+Y1_MINUS_10 '2 New: promo code field' out.png
+  ```
+- Open the final image and check each box sits on the right part. The boxes are for the screenshot only, never in the app's code.
 
 ## PR body
 
@@ -106,11 +131,11 @@ No UI? Display the result itself. Capture real output (code block or terminal sc
 
 Closes #<issue>
 
-| Page / route        | Before                      | After                     | Why                         |
-| ------------------- | --------------------------- | ------------------------- | --------------------------- |
-| `/settings/billing` | Save button stays disabled. | Save enables after edits. | #123: "can't save new card" |
+| #   | Change               | Page / route        | Before                      | After                     | Why                         |
+| --- | -------------------- | ------------------- | --------------------------- | ------------------------- | --------------------------- |
+| 1   | Changed: save button | `/settings/billing` | Save button stays disabled. | Save enables after edits. | #123: "can't save new card" |
 
-<before / after evidence: screenshots, or output blocks for invisible layers>
+<before / after evidence: screenshots with changes boxed (🟩 new · 🟧 changed · 🟥 removed, labels = table `#` + `Change`), or output blocks for invisible layers>
 
 <benchmark table, if any>
 
@@ -120,13 +145,14 @@ Closes #<issue>
 ```
 
 - `Closes #N` (fixed) · `Refs #N` (partial) · no issue → skip.
+- `Change` = `New | Changed | Removed: <short name>`, 2–4 words; it is also the screenshot label.
 - One row per change; not UI → module or function. Behavior, not code.
 - Why: source + short quote, else `Needed for <row>`. Never invent.
 - Can't upload screenshots → list paths in the report.
 
 ## Ready gate
 
-On the latest commit: `/verify` green · every Required input deliverable met · before/after evidence for every row of the change table · proof covers the whole diff · required checks green · bot findings fixed or dismissed · no changes requested · up to date and mergeable. Before each push: auto-merge off, not queued.
+On the latest commit: `/verify` green · every Required input deliverable met · before/after evidence for every row of the change table, UI changes boxed with labels matching the table · proof covers the whole diff · required checks green · bot findings fixed or dismissed · no changes requested · up to date and mergeable. Before each push: auto-merge off, not queued.
 
 ## Asking the user
 
