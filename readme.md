@@ -22,7 +22,9 @@ Some skills call other skills. Install the ones you use.
 | `to-stack-pr`                                 | `cook-it` (per-layer steps), `babysit-pr`                | this repo                                                                             |
 |                                               | `file-pr`                                                | `npx skills@latest add t3dotgg/tstack --skill file-pr`                                |
 | `releasenotes-user`                           | `releasenotes` (optional, translates its output)         | this repo                                                                             |
-| `cull-worktrees`, `releasenotes`, `exec-summary` | none, only [`gh`](https://cli.github.com) for PR lookups | —                                                                                     |
+| `history-wins`, `win-hunt`, `ci-wins`         | `benchmark`, `verify`, `babysit-pr` (optional)           | this repo                                                                             |
+|                                               | `file-pr` (optional)                                     | `npx skills@latest add t3dotgg/tstack --skill file-pr`                                |
+| `cull-worktrees`, `releasenotes`, `exec-summary`, `slop-audit` | none, only [`gh`](https://cli.github.com) for PR lookups | —                                                                                     |
 
 ---
 
@@ -95,3 +97,22 @@ For keeping `CHANGELOG.md` readable by humans, not a git log dump.
 For telling users what's new, without the jargon.
 
 **[releasenotes-user](releasenotes-user)** (`/releasenotes-user [release [version] | <PR · stack · issue · doc · text>]`): Writes short, plain-language release notes in `WHATS_NEW.md`, grouped as New, Better and Fixed, plus Heads up when users need to act. Translates your technical changelog when one exists. Skips specs, security details and implementation. Asks each run whether to show GitHub issues and PRs; if so, adds their before/after screenshots. Install alongside `releasenotes`.
+
+---
+
+### theo-prompts
+
+Theo's prompts for spending leftover agent limits, as skills that ask before they act.
+
+**[theo-prompts](theo-prompts)**: Four skills from [this thread](https://x.com/theo/status/2136193752117252340), installed separately:
+
+```bash
+npx skills@latest add chuchuwiiii/skills/theo-prompts
+```
+
+- **[history-wins](theo-prompts/history-wins)** (`/history-wins [compute | tools]`): Reads your past agent sessions to find what ate CPU and RAM or kept agents waiting.
+- **[win-hunt](theo-prompts/win-hunt)** (`/win-hunt [perf | cost] [gaslight]`): Hunts for big speed or cost wins. Add `gaslight` to tell a second agent a 10x win exists and keep it hunting.
+- **[slop-audit](theo-prompts/slop-audit)** (`/slop-audit [path]`): Finds AI-generated junk that can go. Read-only.
+- **[ci-wins](theo-prompts/ci-wins)** (`/ci-wins [workflow]`): Makes CI faster and cheaper without checking less.
+
+Start with [keep-history.md](theo-prompts/keep-history.md), a one-time config change that stops agents deleting old sessions.
